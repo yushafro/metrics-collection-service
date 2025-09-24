@@ -8,9 +8,8 @@ import (
 	"github.com/yushafro/metrics-collection-service/pkg/test"
 )
 
-func TestURL(t *testing.T) {
+func TestURL(t *testing.T) { //nolint:paralleltest
 	type args func()
-
 	tests := []test.Test[args, string]{
 		{
 			Name: "no env",
@@ -30,7 +29,7 @@ func TestURL(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
+	for _, tt := range tests { //nolint:paralleltest
 		t.Run(tt.Name, func(t *testing.T) {
 			tt.Args()
 			url := env.URL()

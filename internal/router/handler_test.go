@@ -12,11 +12,7 @@ import (
 )
 
 func TestUpdateMetricHandler(t *testing.T) {
-	mux := http.NewServeMux()
-	mux.HandleFunc(router.UpdateMetricPattern, router.UpdateMetricHandler)
-
-	server := httptest.NewServer(mux)
-	defer server.Close()
+	t.Parallel()
 
 	type request test.Request[any]
 	type response test.Response[any]
@@ -54,12 +50,23 @@ func TestUpdateMetricHandler(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.Name, func(t *testing.T) {
-			res, err := http.DefaultClient.Post(server.URL+tt.Args.Path, httputils.PlainText, nil)
+	for _, test := range tests {
+		t.Run(test.Name, func(t *testing.T) {
+			t.Parallel()
+
+			mux := http.NewServeMux()
+			mux.HandleFunc(router.GetMetricPattern(), router.UpdateMetricHandler)
+			server := httptest.NewServer(mux)
+			defer server.Close()
+
+			res, err := http.DefaultClient.Post(server.URL+test.Args.Path, httputils.PlainText, nil)
 
 			require.NoError(t, err)
-			require.Equal(t, tt.Want.StatusCode, res.StatusCode)
+
+			require.Equal(t, test.Want.StatusCode, res.StatusCode)
+
+			err = res.Body.Close()
+			require.NoError(t, err)
 		})
 	}
 }

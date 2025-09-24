@@ -3,12 +3,9 @@ package env
 import (
 	"fmt"
 	"os"
-
-	"github.com/joho/godotenv"
 )
 
 func URL() string {
-	godotenv.Load()
 	url := os.Getenv("URL")
 
 	if url == "" {

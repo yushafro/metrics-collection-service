@@ -14,15 +14,22 @@ const (
 	MetricValuePath = "metricValue"
 )
 
-var UpdateMetricPattern = fmt.Sprintf("POST /update/{%s}/{%s}/{%s}", MetricType, MetricNamePath, MetricValuePath)
+func GetMetricPattern() string {
+	return fmt.Sprintf(
+		"POST /update/{%s}/{%s}/{%s}",
+		MetricType,
+		MetricNamePath,
+		MetricValuePath,
+	)
+}
 
-func UpdateMetricHandler(w http.ResponseWriter, r *http.Request) {
-	metricType := r.PathValue(MetricType)
-	metricName := r.PathValue(MetricNamePath)
-	metricValue, err := strconv.ParseFloat(r.PathValue(MetricValuePath), 64)
+func UpdateMetricHandler(response http.ResponseWriter, request *http.Request) {
+	metricType := request.PathValue(MetricType)
+	metricName := request.PathValue(MetricNamePath)
+	metricValue, err := strconv.ParseFloat(request.PathValue(MetricValuePath), 64)
 
 	if err != nil || !metric.IsValidMetricType(metricType) {
-		w.WriteHeader(http.StatusBadRequest)
+		response.WriteHeader(http.StatusBadRequest)
 
 		return
 	}
@@ -32,5 +39,5 @@ func UpdateMetricHandler(w http.ResponseWriter, r *http.Request) {
 		ID:    metricName,
 		Value: &metricValue,
 	})
-	w.WriteHeader(http.StatusOK)
+	response.WriteHeader(http.StatusOK)
 }

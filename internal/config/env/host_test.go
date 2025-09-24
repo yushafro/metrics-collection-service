@@ -8,7 +8,7 @@ import (
 	"github.com/yushafro/metrics-collection-service/pkg/test"
 )
 
-func TestHost(t *testing.T) {
+func TestHost(t *testing.T) { //nolint:paralleltest
 	type args func()
 
 	tests := []test.Test[args, string]{
@@ -26,7 +26,7 @@ func TestHost(t *testing.T) {
 		},
 	}
 
-	for _, tt := range tests {
+	for _, tt := range tests { //nolint:paralleltest
 		t.Run(tt.Name, func(t *testing.T) {
 			tt.Args()
 			host := env.Host()

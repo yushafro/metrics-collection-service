@@ -9,6 +9,8 @@ import (
 )
 
 func TestIsValidMetricType(t *testing.T) {
+	t.Parallel()
+
 	tests := []test.Test[string, bool]{
 		{
 			Name: "valid metric type",
@@ -24,6 +26,7 @@ func TestIsValidMetricType(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.Name, func(t *testing.T) {
+			t.Parallel()
 			got := metric.IsValidMetricType(tt.Args)
 
 			require.Equal(t, tt.Want, got)

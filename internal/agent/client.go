@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"log/slog"
 	"math/rand"
 	"runtime"
 	"time"
@@ -9,8 +10,9 @@ import (
 )
 
 const (
-	PollInterval   = 2 * time.Second
-	ReportInterval = 10 * time.Second
+	PollInterval        = 2 * time.Second
+	ReportInterval      = 10 * time.Second
+	randomValueInterval = 100
 )
 
 func InitClient() {
@@ -34,7 +36,7 @@ func updateMetrics(metrics chan<- metric.MetricStats) {
 
 		metrics <- metric.MetricStats{
 			PollCount:      pollCount,
-			RandomValue:    metric.Gauge(rand.Intn(100)),
+			RandomValue:    metric.Gauge(rand.Intn(randomValueInterval)), //nolint:gosec
 			RuntimeMetrics: rMem,
 		}
 	}
@@ -42,6 +44,9 @@ func updateMetrics(metrics chan<- metric.MetricStats) {
 
 func sendMetrics(metrics <-chan metric.MetricStats) {
 	for m := range metrics {
-		sendMetricsRequest(&m)
+		err := sendMetricsRequest(&m)
+		if err != nil {
+			slog.Error(err.Error())
+		}
 	}
 }
