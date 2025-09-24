@@ -1,11 +1,11 @@
-package handler
+package router
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
-	"github.com/yushafro/metrics-collection-service/internal/model"
-	"github.com/yushafro/metrics-collection-service/internal/service"
+	"github.com/yushafro/metrics-collection-service/internal/metric"
 )
 
 const (
@@ -14,19 +14,20 @@ const (
 	MetricValuePath = "metricValue"
 )
 
+var UpdateMetricPattern = fmt.Sprintf("POST /update/{%s}/{%s}/{%s}", MetricType, MetricNamePath, MetricValuePath)
+
 func UpdateMetricHandler(w http.ResponseWriter, r *http.Request) {
 	metricType := r.PathValue(MetricType)
-
 	metricName := r.PathValue(MetricNamePath)
 	metricValue, err := strconv.ParseFloat(r.PathValue(MetricValuePath), 64)
 
-	if err != nil || !model.IsCorrectMetricType(metricType) {
+	if err != nil || !metric.IsValidMetricType(metricType) {
 		w.WriteHeader(http.StatusBadRequest)
 
 		return
 	}
 
-	service.AddMetric(&model.Metric{
+	metric.AddMetric(&metric.Metric{
 		MType: metricType,
 		ID:    metricName,
 		Value: &metricValue,

@@ -6,11 +6,13 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func Addr() string {
+func Port() string {
 	godotenv.Load()
 
-	host := os.Getenv("HOST")
 	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
-	return host + ":" + port
+	return port
 }
