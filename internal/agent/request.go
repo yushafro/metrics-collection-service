@@ -3,24 +3,23 @@ package agent
 import (
 	"errors"
 	"fmt"
-	"net/http"
 	"net/url"
 
-	"github.com/yushafro/metrics-collection-service/internal/config/env"
+	"github.com/imroc/req/v3"
+	"github.com/yushafro/metrics-collection-service/internal/env"
 	"github.com/yushafro/metrics-collection-service/internal/metric"
 )
 
 var (
 	errUnknownMetricType = errors.New("internal/agent/request: unknown metric type")
 	errRequest           = errors.New("internal/agent/request: bad request")
-	errBodyClose         = errors.New("internal/agent/request: body close error")
 )
 
 func sendMetricsRequest(metrics *metric.MetricStats) error {
 	baseURL := env.URL()
 	baseURL, _ = url.JoinPath(baseURL, "update")
 
-	mapMetrics := metric.MapMetrics(metrics)
+	mapMetrics := metric.MapRuntimeMetrics(metrics)
 	for name, value := range mapMetrics {
 		var metricURL string
 
@@ -33,19 +32,9 @@ func sendMetricsRequest(metrics *metric.MetricStats) error {
 			return errUnknownMetricType
 		}
 
-		req, err := http.NewRequest(http.MethodPost, metricURL, nil)
+		_, err := req.Post(metricURL)
 		if err != nil {
 			return errRequest
-		}
-
-		res, err := http.DefaultClient.Do(req)
-		if err != nil {
-			return errRequest
-		}
-
-		err = res.Body.Close()
-		if err != nil {
-			return errBodyClose
 		}
 	}
 
