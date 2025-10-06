@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yushafro/metrics-collection-service/internal/config/env"
+	"github.com/yushafro/metrics-collection-service/internal/env"
 	"github.com/yushafro/metrics-collection-service/pkg/test"
 )
 

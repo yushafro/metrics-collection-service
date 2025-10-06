@@ -59,7 +59,7 @@ repos:
         entry: pretty-format-json
         language: python
         types: [json]
-        args: [autofix]
+        args: [--autofix]
       - id: trailing-whitespace
         name: trim trailing whitespace
         description: trims trailing whitespace.

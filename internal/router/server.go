@@ -2,9 +2,12 @@ package router
 
 import (
 	"net/http"
+	"os"
 	"time"
 
-	"github.com/yushafro/metrics-collection-service/internal/config/env"
+	"github.com/gin-gonic/gin"
+	"github.com/yushafro/metrics-collection-service/internal/env"
+	"github.com/yushafro/metrics-collection-service/internal/metric"
 )
 
 const (
@@ -15,12 +18,18 @@ const (
 )
 
 func InitServer() {
-	mux := http.NewServeMux()
-	mux.HandleFunc(GetMetricPattern(), UpdateMetricHandler)
+	gin.SetMode(os.Getenv(gin.EnvGinMode))
+
+	router := gin.Default()
+	router.LoadHTMLGlob("web/templates/*")
+
+	router.GET(metric.GetMetricsHandlerPattern, metric.GetMetricsHandler)
+	router.GET(metric.GetGetMetricPattern(), metric.GetMetricHandler)
+	router.POST(metric.GetUpdateMetricPattern(), metric.UpdateMetricHandler)
 
 	server := http.Server{
 		Addr:              ":" + env.Port(),
-		Handler:           mux,
+		Handler:           router,
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

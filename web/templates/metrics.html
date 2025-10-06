@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Метрики</title>
+</head>
+
+<body>
+	<h1>Метрики</h1>
+	<ul>
+		{{ range $name, $metric := .metrics }}
+		<li> {{ $name }}: {{ $metric.Value }}</li>
+		{{ end }}
+	</ul>
+</body>
+
+</html>

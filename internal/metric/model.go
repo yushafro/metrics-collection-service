@@ -4,14 +4,10 @@ import "runtime"
 
 type Metric struct {
 	ID    string   `json:"id"`
-	MType string   `json:"type"`
+	Type  string   `json:"type"`
 	Delta *int64   `json:"delta,omitempty"`
 	Value *float64 `json:"value,omitempty"`
 	Hash  string   `json:"hash,omitempty"`
-}
-
-type MetricStorage struct {
-	Metrics []Metric
 }
 
 type MetricStats struct {
@@ -20,7 +16,7 @@ type MetricStats struct {
 	PollCount      Counter
 }
 
-func MapMetrics(mStats *MetricStats) map[string]any {
+func MapRuntimeMetrics(mStats *MetricStats) map[string]any {
 	rMem := mStats.RuntimeMetrics
 
 	return map[string]any{

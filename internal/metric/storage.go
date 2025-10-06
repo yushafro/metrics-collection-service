@@ -1,13 +1,31 @@
 package metric
 
-var storage = MetricStorage{} //nolint:gochecknoglobals
+type MetricStorage struct {
+	Metrics map[string]Metric
+}
 
-func AddMetric(metric *Metric) {
-	storage.Metrics = append(storage.Metrics, Metric{
-		ID:    metric.ID,
-		MType: metric.MType,
-		Delta: metric.Delta,
-		Value: metric.Value,
-		Hash:  metric.Hash,
-	})
+func (storage *MetricStorage) AddMetric(metric Metric) {
+	storage.Metrics[metric.ID] = metric
+}
+
+func (storage *MetricStorage) GetMetric(id string) (*Metric, bool) {
+	metric, ok := storage.Metrics[id]
+
+	if !ok {
+		return nil, false
+	}
+
+	return &metric, true
+}
+
+func (storage *MetricStorage) GetMetrics() (map[string]Metric, bool) {
+	if len(storage.Metrics) == 0 {
+		return nil, false
+	}
+
+	return storage.Metrics, true
+}
+
+var metricStorage = MetricStorage{ //nolint:gochecknoglobals
+	Metrics: make(map[string]Metric),
 }
